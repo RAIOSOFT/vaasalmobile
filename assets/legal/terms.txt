@@ -1,0 +1,116 @@
+Welcome to VAASAL, a digital platform powered and operated by GMAG Technologies ("VAASAL", "we", "our", or "us"). These Terms of Service ("Terms") govern your access to and use of the VAASAL website, mobile applications, and all related services.
+By creating an account or using VAASAL, you acknowledge that you have read, understood, and agree to be bound by these Terms. If you do not agree with these Terms, you must not access or use the Platform.
+# 1. Eligibility
+To use VAASAL, you must:
+• Be at least 18 years of age or have the consent of a parent or legal guardian.
+• Provide accurate and complete registration information.
+• Comply with all applicable laws while using the Platform.
+# 2. User Accounts
+You may register using authentication methods supported by VAASAL, including mobile number verification and supported third-party sign-in providers.
+You are responsible for:
+• Maintaining the confidentiality of your account.
+• Keeping your account information accurate and updated.
+• All activities that occur under your account.
+You must immediately notify VAASAL if you suspect unauthorized access to your account.
+# 3. Platform Services
+VAASAL provides digital services related to property planning and management, including but not limited to:
+• AI-powered planning and design services.
+• Property management.
+• Secure document storage.
+• Personal memories and media storage.
+• Collaboration features.
+• Consultant discovery.
+• Marketplace services.
+• Events and announcements.
+• Token-based premium services.
+VAASAL may introduce, modify, suspend, or discontinue any feature at any time.
+# 4. AI Services
+VAASAL provides AI-powered tools intended to assist users with planning, design, and property-related activities.
+AI-generated outputs are automatically generated and may contain inaccuracies or omissions.
+Users should independently review and verify AI-generated content before relying on it for construction, engineering, architectural, financial, or other important decisions.
+VAASAL does not guarantee the accuracy or suitability of AI-generated content.
+# 5. Property Management
+VAASAL allows users to create and maintain digital records for one or more properties.
+Users may upload property-related information, documents, images, and other content for personal organization.
+Property information is private by default and is accessible only by the account owner unless VAASAL introduces sharing features in the future.
+Users remain solely responsible for the accuracy, legality, and ownership of uploaded property information.
+# 6. Documents and Memories
+VAASAL provides secure storage for:
+• General documents.
+• Property-related documents.
+• Personal photographs and memories.
+• Other user-uploaded content.
+Users retain ownership of all uploaded content.
+By uploading content, users confirm that they possess the necessary rights or permissions to upload and store such content.
+VAASAL may remove content that violates these Terms or applicable laws.
+# 7. Consultants and Marketplace
+VAASAL provides access to independent consultants and marketplace businesses.
+VAASAL is not a party to agreements, transactions, services, or disputes between users and consultants or marketplace businesses.
+Verification indicates only that certain documents have been reviewed by VAASAL and does not guarantee professional qualifications, product quality, or business performance.
+Consultants and Marketplace Sellers are additionally governed by their respective partnership agreements.
+# 8. Tokens and Payments
+Certain features may require tokens or payments.
+Token pricing, usage rules, promotional offers, and payment policies may change from time to time.
+Unless otherwise required by applicable law, purchased tokens are non-refundable.
+# 9. User Responsibilities
+When using VAASAL, you agree to:
+• Provide truthful information.
+• Respect the rights of other users.
+• Use the Platform only for lawful purposes.
+• Protect your account credentials.
+• Comply with all applicable laws.
+You must not:
+• Upload illegal, harmful, or misleading content.
+• Violate intellectual property rights.
+• Impersonate another person or business.
+• Attempt to gain unauthorized access to the Platform.
+• Interfere with the operation or security of VAASAL.
+• Use the Platform for fraudulent or unlawful activities.
+# 10. Intellectual Property
+All software, trademarks, logos, designs, graphics, text, and other Platform content owned by GMAG Technologies remain its exclusive intellectual property.
+Users may not reproduce, modify, distribute, reverse engineer, or commercially exploit any part of VAASAL without prior written permission.
+# 11. Privacy
+Your use of VAASAL is also governed by the VAASAL Privacy Policy, which explains how we collect, use, store, and protect your personal information.
+# 12. Third-Party Services
+VAASAL may integrate with third-party services, including authentication providers, payment gateways, cloud storage providers, mapping services, and analytics providers.
+VAASAL is not responsible for the availability, functionality, or policies of third-party services.
+# 13. Suspension and Termination
+VAASAL may suspend or terminate accounts that:
+• Violate these Terms.
+• Engage in unlawful or fraudulent activities.
+• Misuse Platform features.
+• Harm the Platform or other users.
+Users may discontinue using VAASAL at any time.
+# 14. Disclaimer of Warranties
+VAASAL is provided on an "as available" and "as is" basis.
+To the fullest extent permitted by law, GMAG Technologies makes no warranties regarding:
+• uninterrupted availability,
+• accuracy of AI-generated outputs,
+• consultant services,
+• marketplace products,
+• user-uploaded content,
+• or uninterrupted operation of the Platform.
+# 15. Limitation of Liability
+To the maximum extent permitted by applicable law, GMAG Technologies shall not be liable for:
+• AI-generated inaccuracies,
+• consultant advice or services,
+• marketplace transactions,
+• user-uploaded content,
+• indirect or consequential damages,
+• loss of profits,
+• business interruption,
+• or data loss arising from the use of VAASAL.
+Nothing in these Terms limits liability where such limitation is prohibited by law.
+# 16. Changes to These Terms
+VAASAL may revise these Terms from time to time.
+Updated Terms will become effective upon publication on the Platform.
+Your continued use of VAASAL after such changes constitutes acceptance of the revised Terms.
+# 17. Governing Law
+These Terms shall be governed by and interpreted in accordance with the laws of India.
+Any disputes arising from these Terms shall be subject to the exclusive jurisdiction of the competent courts having jurisdiction over the location where GMAG Technologies is established, unless otherwise required by applicable law.
+# 18. Contact Information
+For questions regarding these Terms, please contact:
+GMAG Technologies Email: support@vaasal.com Website: https://www.vaasal.com
+# 19. Acceptance
+By creating an account, accessing, or using VAASAL, you acknowledge that you have read, understood, and agree to these Terms of Service.
+I have read, understood, and agree to be bound by the 19 sections of these VAASAL Terms of Service. *

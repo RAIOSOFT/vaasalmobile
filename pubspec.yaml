@@ -1,0 +1,50 @@
+name: vaasal_mobile
+description: "Vaasal mobile app: properties, bills, rent, jobs and documents."
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  cached_network_image: ^4.1.2
+  cloud_firestore: ^7.3.0
+  crypto: ^3.0.8
+  cryptography: ^2.9.0
+  file_picker: ^13.6.3
+  firebase_auth: ^7.2.0
+  firebase_core: ^5.3.0
+  firebase_storage: ^14.2.0
+  flutter:
+    sdk: flutter
+  flutter_image_compress: ^2.5.2
+  flutter_riverpod: ^3.5.0
+  go_router: ^18.2.1
+  google_fonts: ^9.0.0
+  google_sign_in: ^7.2.0
+  http: ^1.7.0
+  image_picker: ^1.2.4
+  intl: ^0.20.3
+  material_ui: ^1.1.0
+  open_filex: ^5.0.0
+  path_provider: ^2.1.7
+  pointycastle: ^4.0.0
+  share_plus: ^13.3.1
+  shared_preferences: ^2.5.6
+  url_launcher: ^6.3.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  fake_cloud_firestore: ^4.5.0
+  firebase_auth_mocks: ^0.16.0
+  integration_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/
+    - assets/legal/
+    - assets/prompts/

@@ -1,0 +1,16 @@
+{
+  "indexes": [
+    {"collectionGroup": "vaasal-rent-requests", "queryScope": "COLLECTION", "fields": [{"fieldPath": "propertyId", "order": "ASCENDING"}, {"fieldPath": "requesterUid", "order": "ASCENDING"}, {"fieldPath": "unitId", "order": "ASCENDING"}, {"fieldPath": "createdAt", "order": "DESCENDING"}]},
+    {"collectionGroup": "vaasal-rent-requests", "queryScope": "COLLECTION", "fields": [{"fieldPath": "payerUid", "order": "ASCENDING"}, {"fieldPath": "createdAt", "order": "DESCENDING"}]},
+    {"collectionGroup": "vaasal-rent-requests", "queryScope": "COLLECTION", "fields": [{"fieldPath": "requesterUid", "order": "ASCENDING"}, {"fieldPath": "createdAt", "order": "DESCENDING"}]},
+    {"collectionGroup": "vaasal-rent-requests", "queryScope": "COLLECTION", "fields": [{"fieldPath": "payerUid", "order": "ASCENDING"}, {"fieldPath": "propertyId", "order": "ASCENDING"}, {"fieldPath": "unitId", "order": "ASCENDING"}, {"fieldPath": "createdAt", "order": "DESCENDING"}]}
+  ],
+  "fieldOverrides": [
+    {"collectionGroup": "posts", "fieldPath": "timestamp", "ttl": false, "indexes": [
+      {"order": "ASCENDING", "queryScope": "COLLECTION"},
+      {"order": "DESCENDING", "queryScope": "COLLECTION"},
+      {"arrayConfig": "CONTAINS", "queryScope": "COLLECTION"},
+      {"order": "DESCENDING", "queryScope": "COLLECTION_GROUP"}
+    ]}
+  ]
+}

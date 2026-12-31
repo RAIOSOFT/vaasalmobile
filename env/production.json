@@ -1,0 +1,19 @@
+{
+  "APP_ENV": "production",
+  "FIREBASE_API_KEY": "AIzaSyA2PtFbMrhNpOcVXV7taRIjspdYkM0bDQM",
+  "FIREBASE_AUTH_DOMAIN": "vaasalai.firebaseapp.com",
+  "FIREBASE_PROJECT_ID": "vaasalai",
+  "FIREBASE_STORAGE_BUCKET": "vaasalai.firebasestorage.app",
+  "FIREBASE_SENDER_ID": "111724651248",
+  "API_URL": "https://vaasal-api-lihvr4v7gq-uc.a.run.app",
+  "GENERATE_PLAN_URL": "https://generateplan-5acpsiqisa-uc.a.run.app",
+  "VIMANA_URL": "https://generateroomview-5acpsiqisa-uc.a.run.app",
+  "GENERIC_AI_URL": "https://genericaiapi-5acpsiqisa-uc.a.run.app/getResponse",
+  "RELEVANT_PLANS_URL": "https://getrelevantdocs-5acpsiqisa-uc.a.run.app",
+  "DESCRIBE_PLAN_URL": "https://generatedescription-5acpsiqisa-uc.a.run.app",
+  "COMPARE_PLANS_URL": "https://comparebuildingplans-5acpsiqisa-uc.a.run.app",
+  "FIREBASE_IOS_APP_ID": "",
+  "FIREBASE_ANDROID_APP_ID": "",
+  "GOOGLE_IOS_CLIENT_ID": "",
+  "GOOGLE_SERVER_CLIENT_ID": ""
+}

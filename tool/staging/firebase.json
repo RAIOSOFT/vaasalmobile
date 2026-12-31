@@ -1,0 +1,4 @@
+{
+  "firestore": [{"database": "vaasal-staging", "rules": "firestore.rules", "indexes": "firestore.indexes.json"}],
+  "storage": [{"bucket": "house-bot-b4eb3-vaasal-staging", "rules": "storage.rules"}]
+}

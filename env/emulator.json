@@ -1,0 +1,16 @@
+{
+  "APP_ENV": "emulator",
+  "USE_EMULATOR": true,
+  "FIREBASE_API_KEY": "A-local-emulator-only-00000000000000000",
+  "FIREBASE_AUTH_DOMAIN": "localhost",
+  "FIREBASE_PROJECT_ID": "demo-vaasal",
+  "FIREBASE_STORAGE_BUCKET": "demo-vaasal.appspot.com",
+  "FIREBASE_SENDER_ID": "100000000000",
+  "FIREBASE_IOS_APP_ID": "1:100000000000:ios:0000000000000000000000",
+  "FIREBASE_ANDROID_APP_ID": "1:100000000000:android:0000000000000000000000",
+  "RELEVANT_PLANS_URL": "http://localhost:8090/relevant",
+  "GENERATE_PLAN_URL": "http://localhost:8090/generatePlan",
+  "DESCRIBE_PLAN_URL": "http://localhost:8090/describe",
+  "COMPARE_PLANS_URL": "http://localhost:8090/compare",
+  "VIMANA_URL": "http://localhost:8090/room"
+}

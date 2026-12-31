@@ -1,0 +1,20 @@
+{
+  "APP_ENV": "staging",
+  "FIREBASE_API_KEY": "AIzaSyDxsfk_EWZ9s7VbCDcoj6E11suvlvGtcEE",
+  "FIREBASE_AUTH_DOMAIN": "house-bot-b4eb3.firebaseapp.com",
+  "FIREBASE_PROJECT_ID": "house-bot-b4eb3",
+  "FIREBASE_STORAGE_BUCKET": "house-bot-b4eb3-vaasal-staging",
+  "FIREBASE_SENDER_ID": "805252287687",
+  "API_URL": "https://vaasal-api-juipznkhza-uc.a.run.app",
+  "GENERATE_PLAN_URL": "https://us-central1-house-bot-b4eb3.cloudfunctions.net/generatePlan",
+  "VIMANA_URL": "https://generateroomview-juipznkhza-uc.a.run.app",
+  "GENERIC_AI_URL": "https://genericaiapi-juipznkhza-uc.a.run.app/getResponse",
+  "RELEVANT_PLANS_URL": "https://getrelevantdocs-lihvr4v7gq-uc.a.run.app",
+  "DESCRIBE_PLAN_URL": "https://us-central1-house-bot-b4eb3.cloudfunctions.net/generateDescription",
+  "COMPARE_PLANS_URL": "https://us-central1-house-bot-b4eb3.cloudfunctions.net/compareBuildingPlans",
+  "FIREBASE_IOS_APP_ID": "1:805252287687:ios:86da75dc0c233a0234c2e2",
+  "FIREBASE_ANDROID_APP_ID": "1:805252287687:android:2bc542cb43c4018434c2e2",
+  "GOOGLE_IOS_CLIENT_ID": "805252287687-3t3q40srtjm1cg3soulllkaggk4jesp3.apps.googleusercontent.com",
+  "GOOGLE_SERVER_CLIENT_ID": "805252287687-rn9l8kp6r5o0saib2tlog19eukf86fbb.apps.googleusercontent.com",
+  "FIRESTORE_DATABASE_ID": "vaasal-staging"
+}

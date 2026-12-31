@@ -1,0 +1,114 @@
+rules_version = '2';
+
+// Files of Vaasal staging, in their own bucket, for the app and the website. The folders are those of the
+// web app's storage.rules.
+//
+// Storage rules can only look things up in a project's (default) database, and Vaasal staging has its own.
+// So who is an admin comes from the old tharaai-users list in the main database: make someone an admin there
+// too. Everything else goes by the signed-in person alone. People a home, job or consultant project is shared
+// with see its files through the saved download links, which do not pass through these rules.
+service firebase.storage {
+  match /b/{bucket}/o {
+    function signedIn() {
+      return request.auth != null;
+    }
+    function isMe(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+    function role() {
+      return firestore.get(/databases/(default)/documents/tharaai-users/$(request.auth.uid)).data.get('role', '');
+    }
+    function isAdmin() {
+      return signedIn() && role() == 'admin';
+    }
+    // Admin panel "Activity" section: posts, events, logos.
+    function isActivityAdmin() {
+      return signedIn() && role() in ['admin', 'activity_admin'];
+    }
+    // Bounded size, and nothing a browser would run as a page or script.
+    function safeUpload(maxMb) {
+      return request.resource.size < maxMb * 1024 * 1024
+        && (request.resource.contentType == null
+          || !request.resource.contentType.matches(
+            '(?i)(text/html|application/xhtml\\+xml|(text|application)/(x-)?javascript).*'));
+    }
+    function isImage() {
+      return request.resource.contentType != null && request.resource.contentType.matches('image/.*');
+    }
+
+    match /documents/{uid}/{allPaths=**} {
+      allow read, delete: if isMe(uid);
+      allow create, update: if isMe(uid) && safeUpload(50);
+    }
+    match /bill-attachments/{uid}/{allPaths=**} {
+      allow read: if isMe(uid) || isAdmin();
+      allow delete: if isMe(uid);
+      allow create, update: if isMe(uid) && safeUpload(50);
+    }
+    match /vaasal-properties/{uid}/{allPaths=**} {
+      allow read, delete: if isMe(uid) || isAdmin();
+      allow create, update: if isMe(uid) && safeUpload(500);
+    }
+    match /vaasal-memories-media/{uid}/{fileName} {
+      allow read: if signedIn();
+      allow delete: if isMe(uid) || isAdmin();
+      allow create, update: if isMe(uid) && safeUpload(500)
+        && request.resource.contentType != null && request.resource.contentType.matches('(image|video)/.*');
+    }
+    // Job chat: job-photos, job-files, job-{kind}-attachments / {uploader} / {job} / {file}
+    match /{folder}/{uid}/{jobId}/{fileName} {
+      function isJobFolder() {
+        return folder.matches('job-(photos|videos|files|[a-z]+-attachments)');
+      }
+      allow read: if isMe(uid) && isJobFolder();
+      allow create, update: if isMe(uid) && isJobFolder() && safeUpload(500);
+      allow delete: if isJobFolder() && (isMe(uid) || isAdmin());
+    }
+    // Consultant job chat: the consultant, their team and the home owner all add files here, never replace them.
+    match /{folder}/{consultantId}/{jobId}/{fileName} {
+      function isConsultJobFolder() {
+        return folder.matches('consult-job-(photos|videos|files|[a-z]+-attachments)');
+      }
+      allow read: if signedIn() && isConsultJobFolder();
+      allow create: if signedIn() && isConsultJobFolder() && resource == null && safeUpload(500);
+      allow delete: if isConsultJobFolder() && (isMe(consultantId) || isAdmin());
+    }
+    // Consultant profile files: photo, cover, ID, licence.
+    match /consultants/{uid}/{allPaths=**} {
+      allow read, delete: if isMe(uid) || isAdmin();
+      allow create, update: if isMe(uid) && safeUpload(20);
+    }
+    // Consultant project media.
+    match /vaasal-consultant/{consultantId}/{allPaths=**} {
+      allow read: if signedIn();
+      allow create: if signedIn() && resource == null && safeUpload(500)
+        && request.resource.contentType != null && request.resource.contentType.matches('(image|video)/.*');
+      allow delete: if isAdmin();
+    }
+    match /vaasal-posts-media/{fileName} {
+      allow read: if signedIn();
+      allow create, update: if isActivityAdmin() && safeUpload(100);
+      allow delete: if isActivityAdmin();
+    }
+    match /vaasal-events-media/{fileName} {
+      allow read: if signedIn();
+      allow create, update: if isActivityAdmin() && safeUpload(500);
+      allow delete: if isActivityAdmin();
+    }
+    match /branding-logos/{fileName} {
+      allow read: if signedIn();
+      allow create, update: if isActivityAdmin() && isImage() && safeUpload(5);
+      allow delete: if isActivityAdmin();
+    }
+    // Pictures saved under a name of their own: avatars, plans, chat photos, room designs, estimates.
+    match /{folder}/{fileName} {
+      function isPictureFolder() {
+        return folder in ['profile_avatars', 'floor-plans', 'floor-plan-modifications', 'plan_modifications',
+          'chat_attachments', 'vimana-uploads', 'quotation-ai-images'];
+      }
+      allow read: if signedIn() && isPictureFolder();
+      allow create, update: if signedIn() && isPictureFolder() && isImage() && safeUpload(20);
+      allow delete: if isPictureFolder() && isAdmin();
+    }
+  }
+}

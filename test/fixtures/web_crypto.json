@@ -1,0 +1,8 @@
+{
+  "uid": "fixtureUid0123456789abcdefgh",
+  "plaintext": "Electricity bill ₹1,250",
+  "iv": "/Vm1P0W4ffF6jdGp",
+  "rawKey": "8vlQJ+XWdDIoW47EvT1v5vwq0qfnqNsGijmAb2EddYg=",
+  "wrappedKey": "Ngm/YDoSMTKulHTqUSYTE9Yq56TioU0DV7SYG8PWecfV9Pvke1Z43w==",
+  "ciphertext": "FvAtuv04NhwxLCYOme6uC4QqwVRY9X3z5hFEbg+fooOCl+rXRUVKlA0="
+}
