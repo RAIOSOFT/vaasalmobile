@@ -107,8 +107,7 @@ final planProvider = Provider.autoDispose.family<AsyncValue<SharedPlan?>, String
 
 typedef Member = ({String uid, String email, String name, String photoUrl});
 
-/// People who have joined, by email. Someone the owner removed can still be listed here, because the
-/// rules let only the person delete their own entry, so who has access comes from the plan.
+/// People who have joined, by email. Who has access comes from the plan, not from here.
 final membersProvider = StreamProvider.autoDispose.family<Map<String, Member>, String>((ref, groupId) => ref
     .watch(firestoreProvider)
     .collection('vaasal-collaborators/$groupId/members')
@@ -123,10 +122,6 @@ final membersProvider = StreamProvider.autoDispose.family<Map<String, Member>, S
                 photoUrl: d.data()['photoURL'] as String? ?? '',
               ),
         }));
-
-/// Someone's name from their profile. Read once.
-final personNameProvider = FutureProvider.family<String, String>((ref, uid) async =>
-    AppUser(uid, (await ref.watch(firestoreProvider).doc('vaasal-users/$uid').get()).data() ?? const {}).name);
 
 /// `vaasal-collaborators/{group}/messages/{id}`.
 class PlanMessage {
@@ -187,6 +182,23 @@ class SharingRepository {
       _db.doc('vaasal-collaborators/$groupId/members/$uid');
   CollectionReference<Map<String, dynamic>> _chat(String groupId) => _db.collection('vaasal-collaborators/$groupId/messages');
 
+  /// `vaasal-collaborators/{group}`: whose group it is and which plan has its invite list. The security
+  /// rules ask it who may read the chat and join.
+  DocumentReference<Map<String, dynamic>> _group(String groupId) => _db.doc('vaasal-collaborators/$groupId');
+
+  /// The group to invite people to. A plan's own id is used until it is shared, and someone else may have
+  /// shared a plan saved under the same id; then this one gets a group of its own.
+  Future<String> _groupToShare(SharedPlan plan) async {
+    if (plan.shared) return plan.groupId;
+    try {
+      await _group(plan.groupId).get();
+      return plan.groupId;
+    } on FirebaseException catch (e) {
+      if (e.code != 'permission-denied') rethrow;
+      return newGroupId();
+    }
+  }
+
   /// Cut to milliseconds, as the web writes them, so both sort together.
   static String _now() => DateTime.fromMillisecondsSinceEpoch(nowMs(), isUtc: true).toIso8601String();
 
@@ -225,12 +237,6 @@ class SharingRepository {
     }
   }
 
-  Future<AppUser> person(String uid) async {
-    final user = await _db.doc('vaasal-users/$uid').get();
-    if (!user.exists) throw const AppError("This person's account could not be found.");
-    return AppUser(uid, user.data()!);
-  }
-
   Future<void> invite(AppUser me, SharedPlan plan, AppUser person) async {
     final email = person.email.trim().toLowerCase();
     if (person.uid == me.uid) throw const AppError('This is your own plan.');
@@ -239,11 +245,14 @@ class SharingRepository {
     }
     if (plan.members.contains(email)) throw AppError('${person.displayName} already has this plan.');
     if (plan.waiting.contains(email)) throw AppError('${person.displayName} is already invited.');
-    final batch = _db.batch()..set(_member(plan.groupId, me.uid), _memberData(me, me.email, plan.groupId, me.uid), SetOptions(merge: true));
+    final groupId = await _groupToShare(plan);
+    final batch = _db.batch()
+      ..set(_group(groupId), {'ownerUid': me.uid, 'rootPlanId': plan.root.id})
+      ..set(_member(groupId, me.uid), _memberData(me, me.email, groupId, me.uid), SetOptions(merge: true));
     for (final v in plan.versions) {
       final roles = v.data['collaboratorRoles'];
       final change = {
-        'customPlanId': plan.groupId,
+        'customPlanId': groupId,
         'ownerUid': me.uid,
         'collaborators': [...v.invited, email],
         'collaboratorRoles': {if (roles is Map) ...roles, email: 'Editor'},
@@ -254,7 +263,7 @@ class SharingRepository {
         ..set(_plan(email, v.id), {...v.data, ...change});
     }
     await batch.commit();
-    await _tell(plan.groupId, plan.latest.id, '${person.displayName} was invited.');
+    await _tell(groupId, plan.latest.id, '${person.displayName} was invited.');
   }
 
   Future<void> accept(AppUser me, String email, SharedPlan plan) async {
@@ -292,7 +301,11 @@ class SharingRepository {
 
   /// Takes away the plan and stops an unanswered invite.
   Future<void> remove(SharedPlan plan, String email, String name) async {
+    final entries = await _group(plan.groupId).collection('members').where('email', isEqualTo: email).get();
     final batch = _db.batch();
+    for (final entry in entries.docs) {
+      batch.delete(entry.reference);
+    }
     for (final v in plan.versions) {
       batch
         ..delete(_plan(email, v.id))

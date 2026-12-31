@@ -9,6 +9,8 @@ import '../../../core/providers.dart';
 import '../../auth/app_user.dart';
 import 'plan.dart';
 
+String newGroupId() => 'group_${nowMs()}_${Random().nextInt(1 << 32).toRadixString(36)}';
+
 /// What costs tokens. Prices are set by admins on the web; [fallback] applies until one is.
 enum AiJob {
   newPlan('vihara', 'generate_floorplan', 'generate', 50),
@@ -176,23 +178,36 @@ class PlanRepository {
   Future<void> hideHistory(String uid, String id) =>
       _db.doc('vaasal-users/$uid/planai-history/$id').update({'isDeleted': true, 'deletedAt': nowMs()});
 
-  Future<void> _save(AppUser user, String id, String title, Map<String, dynamic> plan) {
+  Future<void> _save(AppUser user, String id, String title, Map<String, dynamic> plan) async {
+    await _db.doc('vaasal-savedplans/${user.uid}/savedplans/$id').set({
+      'id': id,
+      'title': title,
+      'collaborators': <String>[],
+      'acceptedCollaborators': <String>[],
+      'ownerEmail': user.email,
+      'ownerUid': user.uid,
+      'customPlanId': null,
+      'cdate': nowMs(),
+      'version': 1,
+      'subversion': false,
+      ...plan,
+    });
+    try {
+      await _makeGroup(user, id, id);
+    } on FirebaseException catch (e) {
+      if (e.code != 'permission-denied') rethrow;
+      // Someone else saved a plan under this id first, so this one gets a group of its own.
+      final group = newGroupId();
+      await _makeGroup(user, group, id);
+      await _db.doc('vaasal-savedplans/${user.uid}/savedplans/$id').update({'customPlanId': group});
+    }
+  }
+
+  /// The plan's group, with the owner as its first member, which sharing on the web relies on.
+  Future<void> _makeGroup(AppUser user, String groupId, String planId) {
     final batch = _db.batch()
-      ..set(_db.doc('vaasal-savedplans/${user.uid}/savedplans/$id'), {
-        'id': id,
-        'title': title,
-        'collaborators': <String>[],
-        'acceptedCollaborators': <String>[],
-        'ownerEmail': user.email,
-        'ownerUid': user.uid,
-        'customPlanId': null,
-        'cdate': nowMs(),
-        'version': 1,
-        'subversion': false,
-        ...plan,
-      })
-      // The owner is the first member of the plan's group, which sharing on the web relies on.
-      ..set(_db.doc('vaasal-collaborators/$id/members/${user.uid}'), {
+      ..set(_db.doc('vaasal-collaborators/$groupId'), {'ownerUid': user.uid, 'rootPlanId': planId})
+      ..set(_db.doc('vaasal-collaborators/$groupId/members/${user.uid}'), {
         'uid': user.uid,
         'email': user.email.toLowerCase(),
         'name': user.displayName,
@@ -200,7 +215,7 @@ class PlanRepository {
         'avatarBg': 'linear-gradient(135deg, #ec4899 0%, #8b5cf6 100%)',
         'photoURL': user.photoUrl,
         'joinedAt': DateTime.now().toUtc().toIso8601String(),
-        'planId': id,
+        'planId': groupId,
         'ownerUid': user.uid,
       });
     return batch.commit();

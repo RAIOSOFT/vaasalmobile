@@ -9,10 +9,11 @@ import '../../core/providers.dart';
 import '../../core/widgets.dart';
 import '../wallet/rewards_repository.dart';
 import 'app_user.dart';
+import 'people.dart';
 import 'username_guard.dart';
 
 final authRepositoryProvider = Provider<AuthRepository>((ref) => AuthRepository(
-    ref.watch(firebaseAuthProvider), ref.watch(firestoreProvider), ref.watch(rewardsRepositoryProvider)));
+    ref.watch(firebaseAuthProvider), ref.watch(firestoreProvider), ref.watch(rewardsRepositoryProvider), ref.watch(peopleProvider)));
 
 /// The signed-in user's document, live. Null until it exists.
 final appUserProvider = StreamProvider<AppUser?>((ref) {
@@ -41,10 +42,11 @@ final sessionProvider = Provider<Session>((ref) {
 });
 
 class AuthRepository {
-  AuthRepository(this._auth, this._db, this._rewards);
+  AuthRepository(this._auth, this._db, this._rewards, this._people);
   final FirebaseAuth _auth;
   final FirebaseFirestore _db;
   final RewardsRepository _rewards;
+  final People _people;
 
   static bool get phoneConfigured => Env.phoneConfigured(ios: defaultTargetPlatform == TargetPlatform.iOS);
   static bool get googleConfigured =>
@@ -122,6 +124,19 @@ class AuthRepository {
         if (user != null) await ensureUserDocument(user);
       });
 
+  /// Updates what others may see of this person. The account works without it, and the next sign-in or
+  /// change tries again, so a failure here blocks nothing.
+  Future<void> _publish() async {
+    final user = _auth.currentUser;
+    if (user == null) return;
+    try {
+      final data = (await _user(user.uid).get()).data();
+      if (data != null) await _people.publish(AppUser(user.uid, data), email: user.email, phone: user.phoneNumber);
+    } catch (e) {
+      debugPrint('Public details not updated: $e');
+    }
+  }
+
   /// Creates the account document on first sign-in, in the exact shape firestore.rules expects.
   Future<void> ensureUserDocument(User user, {String? displayName}) async {
     final ref = _user(user.uid);
@@ -136,6 +151,7 @@ class AuthRepository {
         if ((data['photoURL'] as String? ?? '').isEmpty && user.photoURL != null) 'photoURL': user.photoURL,
         if (user.phoneNumber != null) ...{'phoneNumber': user.phoneNumber, 'phoneVerified': true},
       }, SetOptions(merge: true));
+      await _publish();
       return;
     }
     final providers = user.providerData.map((p) => p.providerId).toSet();
@@ -163,6 +179,7 @@ class AuthRepository {
       'agreementAccepted': false,
       'agreementAcceptedAt': '',
     });
+    await _publish();
     // The account works without its welcome bonus, so a failure here must not block sign-in.
     await _rewards.applyWelcomeBonus(user.uid).catchError((Object e) => debugPrint('Welcome bonus not added: $e'));
   }
@@ -181,6 +198,7 @@ class AuthRepository {
           ..set(_db.doc('vaasal-usernames/$name'), {'uid': uid, 'claimedAt': DateTime.now().toUtc().toIso8601String()})
           ..update(_user(uid), {'username': name});
         await batch.commit();
+        await _publish();
       });
 
   Future<void> acceptAgreement(String uid) => _user(uid).update(
@@ -189,7 +207,7 @@ class AuthRepository {
   Future<void> updateProfile(AppUser user,
       {String? name, String? phone, String? email, String? address, String? pincode, String? photoUrl}) async {
     final verified = _auth.currentUser?.phoneNumber ?? '';
-    final same = _digits(phone).length == 10 && _digits(phone) == _digits(verified);
+    final same = phoneKey(phone).isNotEmpty && phoneKey(phone) == phoneKey(verified);
     await _user(user.uid).update({
       'displayName': ?name,
       if (phone != null) ...{'phoneNumber': same ? verified : phone, 'phoneVerified': same},
@@ -198,11 +216,7 @@ class AuthRepository {
       'pincode': ?pincode,
       'photoURL': ?photoUrl,
     });
-  }
-
-  static String _digits(String? phone) {
-    final d = (phone ?? '').replaceAll(RegExp(r'\D'), '');
-    return d.length > 10 ? d.substring(d.length - 10) : d;
+    await _publish();
   }
 
   Future<void> _run(Future<void> Function() action) async {

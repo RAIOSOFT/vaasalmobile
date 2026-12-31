@@ -4,9 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/providers.dart';
 import '../../../core/widgets.dart';
 import '../../auth/app_user.dart';
+import '../../auth/people.dart';
 import 'property.dart';
 
-final propertyRepositoryProvider = Provider<PropertyRepository>((ref) => PropertyRepository(ref.watch(firestoreProvider)));
+final propertyRepositoryProvider = Provider<PropertyRepository>((ref) => PropertyRepository(ref.watch(firestoreProvider), ref.watch(peopleProvider)));
 
 final _ownedProvider = StreamProvider<List<Property>>((ref) {
   final uid = ref.watch(uidProvider);
@@ -89,8 +90,9 @@ final invitesProvider = StreamProvider<List<Invite>>((ref) {
 });
 
 class PropertyRepository {
-  PropertyRepository(this._db);
+  PropertyRepository(this._db, this._people);
   final FirebaseFirestore _db;
+  final People _people;
 
   CollectionReference<Map<String, dynamic>> get _properties => _db.collection('vaasal-properties');
   DocumentReference<Map<String, dynamic>> _unit(String propertyId, String unitId) =>
@@ -142,10 +144,7 @@ class PropertyRepository {
   Future<AppUser> findByUsername(String username) async {
     final name = username.trim().replaceFirst('@', '').toLowerCase();
     if (name.isEmpty || name.contains('/')) throw const AppError('Enter a username.');
-    final uid = (await _db.doc('vaasal-usernames/$name').get()).data()?['uid'] as String?;
-    final user = uid == null ? null : await _db.doc('vaasal-users/$uid').get();
-    if (user == null || !user.exists) throw AppError('No Vaasal account is called @$name.');
-    return AppUser(uid!, user.data()!);
+    return await _people.byUsername(name) ?? (throw AppError('No Vaasal account is called @$name.'));
   }
 
   Future<void> answerInvite(String uid, String propertyId, {required bool accept}) async {

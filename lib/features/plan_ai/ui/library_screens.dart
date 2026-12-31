@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../auth/people.dart';
 import '../../../core/picture.dart';
 import '../../../core/format.dart';
 import '../../../core/motion.dart';

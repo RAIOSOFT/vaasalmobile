@@ -23,6 +23,7 @@ import 'package:vaasal_mobile/core/recurrence.dart';
 import 'package:vaasal_mobile/core/uploads.dart';
 import 'package:vaasal_mobile/features/auth/app_user.dart';
 import 'package:vaasal_mobile/features/auth/auth_repository.dart';
+import 'package:vaasal_mobile/features/auth/people.dart';
 import 'package:vaasal_mobile/features/chats/enquiry.dart';
 import 'package:vaasal_mobile/features/consultants/data/consultant.dart';
 import 'package:vaasal_mobile/features/consultants/data/consultant_repository.dart';
@@ -135,6 +136,31 @@ void main() {
     tenant = await app.read(propertyRepositoryProvider).findByUsername('@tenant_$_run');
     await expectLater(auth.claimUsername(owner.uid, 'tenant_$_run'), throwsA(anything));
     await expectLater(db().doc('vaasal-users/${owner.uid}').update({'availablecredits': 99999}), _refused);
+  });
+
+  test('profiles: others find a person and see their card, nothing more', () async {
+    tenant = await become('tenant');
+    final auth = app.read(authRepositoryProvider), digits = '${9000000000 + DateTime.now().millisecondsSinceEpoch % 999999999}';
+    await auth.updateProfile(tenant, phone: '+91 $digits', address: 'A private address');
+    final other = tenant.uid;
+
+    owner = await become('owner');
+    final people = app.read(peopleProvider);
+    await expectLater(db().doc('vaasal-users/$other').get(), _refused);
+    final card = (await people.card(other))!, found = (await people.byUsername('@TENANT_$_run'))!;
+    expect((card.name, card.username, card.email, card.phone), ('tenant person', 'tenant_$_run', '', ''));
+    expect((found.uid, found.name, found.email), (other, 'tenant person', 'tenant-$_run@example.test'));
+    expect(await people.byUsername('nobody_$_run'), null);
+    Future<List<String>> withNumber(String n) async => [for (final d in (await db().collection('vaasal-phones/$n/people').get()).docs) d.id];
+    expect(await withNumber(digits), [other]);
+    expect((await db().doc('vaasal-emails/tenant-$_run@example.test').get()).data(), {'uid': other});
+
+    // A changed number is no longer found under the old one.
+    tenant = await become('tenant');
+    await auth.updateProfile(tenant, phone: '');
+    expect(await withNumber(digits), isEmpty);
+    expect((await me()).address, 'A private address');
+    owner = await become('owner');
   });
 
   test('daily gift: once a day', () async {
@@ -640,5 +666,30 @@ void main() {
     await sharing.invite(owner, left, tenant);
     await sharing.remove(await plan((p) => p.waiting.contains(invited)), invited, tenant.displayName);
     expect((await plan((p) => !p.shared)).versions, hasLength(2));
+  });
+
+  test('shared plans: a plan id that another group already uses', () async {
+    tenant = await become('tenant');
+    owner = await become('owner');
+    final sharing = app.read(sharingRepositoryProvider), id = 'twice-$_run', invited = tenant.email.toLowerCase();
+    await _asAdmin('vaasal-collaborators/$id', {'ownerUid': 'someone-else', 'rootPlanId': id});
+    await app.read(planRepositoryProvider).savePlan(owner,
+        FloorPlan(id: id, imageUrl: 'https://img.test/1.png', spec: const PlanSpec(), kind: 'generation'), 'Same id');
+    final folder = db().collection('vaasal-savedplans/${owner.uid}/savedplans');
+    Future<SharedPlan> saved() async => SharedPlan([SavedPlan(id, (await folder.doc(id).get()).data()!)]);
+
+    await sharing.invite(owner, await saved(), tenant);
+    final shared = await saved();
+    expect(shared.groupId, isNot(id));
+    expect(shared.waiting, {invited});
+
+    tenant = await become('tenant');
+    await sharing.accept(tenant, invited, shared);
+    await sharing.send(tenant, shared.group(), 'Hello');
+
+    owner = await become('owner');
+    await sharing.remove(await saved(), invited, tenant.displayName);
+    tenant = await become('tenant');
+    await expectLater(sharing.send(tenant, shared.group(), 'Still here?'), _refused);
   });
 }

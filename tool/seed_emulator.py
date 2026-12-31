@@ -50,7 +50,10 @@ def account(name, handle):
     put(f"vaasal-users/{uid}", {"uid": uid, "email": body["email"], "displayName": name, "username": handle, "role": "user",
         "phoneNumber": "", "phoneVerified": False, "photoURL": "", "availablecredits": 150, "tokensPurchased": 150,
         "tokensConsumed": 0, "agreementAccepted": True, "welcomeBonusApplied": True})
-    put(f"vaasal-usernames/{handle}", {"uid": uid})
+    # What others may see and search by. The app keeps these up to date for real accounts.
+    put(f"vaasal-usernames/{handle}", {"uid": uid, "email": body["email"]})
+    put(f"vaasal-people/{uid}", {"name": name, "photoURL": "", "username": handle})
+    put(f"vaasal-emails/{body['email']}", {"uid": uid})
     return uid
 
 
@@ -148,6 +151,7 @@ def shared_plan(key, title, mine, other, joined, tokens=0):
             "collaborators": [email], "acceptedCollaborators": [email] if joined else [], "collaboratorRoles": {email: "Editor"}, "groupTokenPool": tokens}
     put(f"vaasal-savedplans/{uid}/savedplans/{key}", data)
     put(f"vaasal-savedplans/{email}/savedplans/{key}", data)
+    put(f"vaasal-collaborators/{key}", {"ownerUid": uid, "rootPlanId": key})
     for who, display, h in [mine] + ([other] if joined else []):
         put(f"vaasal-collaborators/{key}/members/{who}", {"uid": who, "name": display, "email": f"{h}@example.test", "photoURL": "",
             "role": "Owner" if who == uid else "Editor", "planId": key, "ownerUid": uid})

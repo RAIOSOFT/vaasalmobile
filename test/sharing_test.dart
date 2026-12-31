@@ -29,7 +29,8 @@ Future<FakeFirebaseFirestore> _data() async {
   final db = FakeFirebaseFirestore();
   for (final (user, handle) in [(_meera, 'meera'), (_asha, 'asha')]) {
     await db.doc('vaasal-users/${user.uid}').set({...user.data, 'username': handle, 'role': 'user', 'agreementAccepted': true});
-    await db.doc('vaasal-usernames/$handle').set({'uid': user.uid});
+    await db.doc('vaasal-usernames/$handle').set({'uid': user.uid, 'email': user.email.toLowerCase()});
+    await db.doc('vaasal-people/${user.uid}').set({'name': user.name, 'photoURL': '', 'username': handle});
   }
   await db.doc('vaasal-savedplans/meera/savedplans/plan_1').set({
     'id': 'plan_1', 'title': 'Lake house', 'category': 'Floor Plan', 'imagearray': [_pixel], 'planType': 'generation', 'cdate': 1790000000000,

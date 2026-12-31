@@ -8,6 +8,7 @@ import '../../../core/providers.dart';
 import '../../../core/theme.dart';
 import '../../../core/widgets.dart';
 import '../../auth/auth_repository.dart';
+import '../../auth/people.dart';
 import '../../home_owner/data/property_repository.dart';
 import '../data/plan.dart';
 import '../data/sharing.dart';
@@ -165,8 +166,11 @@ class _PickPlanSheetState extends ConsumerState<_PickPlanSheet> {
   late SharedPlan _plan = widget.plans.first;
 
   Future<void> _invite() async {
-    final sharing = ref.read(sharingRepositoryProvider);
-    await sharing.invite(ref.read(appUserProvider).requireValue!, _plan, await sharing.person(widget.uid));
+    // Invites go to someone's email, which is found through their username.
+    final people = ref.read(peopleProvider), username = (await people.card(widget.uid))?.username ?? '';
+    final person = await people.byUsername(username);
+    if (person == null) throw AppError("${widget.name} hasn't chosen a username yet, so plans can't be shared with them.");
+    await ref.read(sharingRepositoryProvider).invite(ref.read(appUserProvider).requireValue!, _plan, person);
     if (mounted) toast(context, '${widget.name} will see the invite in Notifications');
   }
 

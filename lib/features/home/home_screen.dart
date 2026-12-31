@@ -13,6 +13,7 @@ import '../../core/theme.dart';
 import '../../core/widgets.dart';
 import '../auth/app_user.dart';
 import '../auth/auth_repository.dart';
+import '../auth/people.dart';
 import '../consultants/data/consultant_repository.dart';
 import '../explore/explore_screen.dart';
 import '../home_owner/data/bills.dart';
